@@ -1,0 +1,60 @@
+{
+  "name": "CreatorAccess",
+  "type": "object",
+  "description": "Server-side link between an ambassador email and their D'Ah Glow ambassador API token. The token is never returned to the browser.",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Ambassador email, stored lowercase."
+    },
+    "ambassador_token": {
+      "type": "string",
+      "description": "The amb_ API token issued by the D'Ah Glow admin. Server-side only."
+    },
+    "ambassador_username": {
+      "type": "string",
+      "description": "Ambassador username resolved from the token."
+    },
+    "token_hint": {
+      "type": "string",
+      "description": "Last four characters of the token, shown to the ambassador."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "invalid"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

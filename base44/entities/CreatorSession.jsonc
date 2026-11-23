@@ -1,0 +1,49 @@
+{
+  "name": "CreatorSession",
+  "type": "object",
+  "description": "Passwordless creator sessions. Only a SHA-256 hash of the session cookie value is stored.",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Verified ambassador email."
+    },
+    "session_hash": {
+      "type": "string",
+      "description": "SHA-256 hash of the HttpOnly session cookie."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "remembered": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "email",
+    "session_hash",
+    "expires_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
