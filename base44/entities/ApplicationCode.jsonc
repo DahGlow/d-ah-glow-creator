@@ -1,0 +1,53 @@
+{
+  "name": "ApplicationCode",
+  "type": "object",
+  "description": "Single-use, hashed six-digit codes that verify an applicant email on /become-ambassador.",
+  "properties": {
+    "email": {
+      "type": "string"
+    },
+    "code_hash": {
+      "type": "string",
+      "description": "SHA-256 of `code:email`."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0
+    },
+    "consumed": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "email",
+    "code_hash",
+    "expires_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "name": "AmbassadorApplication",
+  "type": "object",
+  "description": "Applications submitted from /become-ambassador. Reviewed by an admin in /admin/applications.",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Verified applicant email, stored lowercase."
+    },
+    "first_name": {
+      "type": "string"
+    },
+    "last_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "tax_resident_us": {
+      "type": "boolean"
+    },
+    "posting_from_us": {
+      "type": "boolean"
+    },
+    "country": {
+      "type": "string"
+    },
+    "brands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "instagram": {
+      "type": "string"
+    },
+    "tiktok": {
+      "type": "string"
+    },
+    "extra_handles": {
+      "type": "array",
+      "description": "Additional handles: { platform, handle }.",
+      "items": {
+        "type": "object"
+      }
+    },
+    "posts_elsewhere": {
+      "type": "boolean"
+    },
+    "other_links": {
+      "type": "array",
+      "description": "Other places they post: { platform, url }.",
+      "items": {
+        "type": "object"
+      }
+    },
+    "birth_month": {
+      "type": "string"
+    },
+    "birth_day": {
+      "type": "string"
+    },
+    "birth_year": {
+      "type": "string"
+    },
+    "terms_accepted": {
+      "type": "boolean"
+    },
+    "arbitration_accepted": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "draft",
+      "description": "draft = email verified, form not sent yet."
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewer_note": {
+      "type": "string"
+    },
+    "token_hint": {
+      "type": "string",
+      "description": "Last four characters of the ambassador token an admin stored."
+    },
+    "email_verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "apply_token_hash": {
+      "type": "string",
+      "description": "SHA-256 of the HttpOnly application cookie."
+    },
+    "apply_token_expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
