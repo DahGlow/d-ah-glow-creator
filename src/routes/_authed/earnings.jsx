@@ -62,7 +62,18 @@ function EarningsPage() {
 
       <div className="grid gap-3 lg:grid-cols-[1.05fr_0.95fr]">
         <GlassCard className="p-5">
-          <SectionHeading title="Lifetime performance" hint="All activity attributed to your links" />
+          <SectionHeading
+            title="Lifetime performance"
+            hint="All activity attributed to your links"
+            action={
+              <Link
+                to="/earnings/history"
+                className="flex items-center gap-1 text-[11.5px] text-white/45 transition hover:text-white"
+              >
+                Earning history <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          />
           <div className="mt-4 grid grid-cols-2 gap-4">
             <div>
               <p className="label-xs">Lifetime earnings</p>

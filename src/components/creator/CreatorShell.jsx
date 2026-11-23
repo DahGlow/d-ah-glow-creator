@@ -1,11 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
-  LayoutGrid,
+  HandCoins,
   LifeBuoy,
-  Link2,
+  Megaphone,
   ReceiptText,
-  UserRound,
+  Settings,
+  Sparkles,
   Wallet,
 } from "lucide-react";
 import BackgroundVideo from "@/components/creator/BackgroundVideo";
@@ -15,17 +16,23 @@ import { useCreatorSession } from "@/lib/creatorSession";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { label: "Overview", to: "/", icon: LayoutGrid },
-  { label: "My links", to: "/links", icon: Link2 },
+  { label: "Ambassador", to: "/", icon: HandCoins },
+  { label: "Inspiration", to: "/inspiration", icon: Sparkles },
+  { label: "Links", to: "/links", icon: Megaphone },
   { label: "Earnings", to: "/earnings", icon: Wallet },
   { label: "Payouts", to: "/payouts", icon: ReceiptText },
-  { label: "Profile", to: "/profile", icon: UserRound },
+  { label: "Profile", to: "/profile", icon: Settings },
   { label: "Support", to: "/support", icon: LifeBuoy },
 ];
 
 const MOBILE_NAV = NAV.filter((item) =>
-  ["/", "/links", "/earnings", "/profile"].includes(item.to)
+  ["/", "/inspiration", "/links", "/profile"].includes(item.to)
 );
+
+function isActive(pathname, to) {
+  if (to === "/") return pathname === "/";
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 function NavItem({ item, active, compact = false }) {
   return (
@@ -66,7 +73,7 @@ export default function CreatorShell({ children }) {
 
           <nav className="mt-9 flex flex-col gap-1">
             {NAV.map((item) => (
-              <NavItem key={item.to} item={item} active={pathname === item.to} />
+              <NavItem key={item.to} item={item} active={isActive(pathname, item.to)} />
             ))}
           </nav>
 
@@ -122,7 +129,7 @@ export default function CreatorShell({ children }) {
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-black/45 backdrop-blur-2xl lg:hidden">
         <div className="mx-auto flex max-w-lg items-stretch justify-between px-3 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5">
           {MOBILE_NAV.map((item) => (
-            <NavItem key={item.to} item={item} active={pathname === item.to} compact />
+            <NavItem key={item.to} item={item} active={isActive(pathname, item.to)} compact />
           ))}
         </div>
       </nav>

@@ -9,9 +9,14 @@ import { PageHeading, SectionHeading } from "@/components/creator/Headings";
 import LinkCard from "@/components/creator/LinkCard";
 import ProductCard from "@/components/creator/ProductCard";
 import StatTile from "@/components/creator/StatTile";
+import GetStarted from "@/components/creator/GetStarted";
+import ProductPreviewModal from "@/components/creator/ProductPreviewModal";
 import useAmbassadorResource from "@/hooks/useAmbassadorResource";
 import { useCreatorSession } from "@/lib/creatorSession";
-import { listFrom, money, number, percent, productUrlFromHandle } from "@/lib/format";
+import { listFrom, money, number, percent } from "@/lib/format";
+import { INSPIRATION_TOPICS } from "@/lib/inspiration";
+
+const FEATURED_TOPICS = INSPIRATION_TOPICS.slice(0, 4);
 
 export const Route = createFileRoute("/_authed/")({
   head: () => ({ meta: [{ title: "Overview · D'Ah Glow Creator" }] }),
@@ -45,6 +50,7 @@ function OverviewPage() {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [prefill, setPrefill] = useState("");
+  const [preview, setPreview] = useState(null);
 
   const profile = session?.profile || {};
   const summary = stats.data || {};
@@ -102,6 +108,11 @@ function OverviewPage() {
         <QuickAction to="/profile" icon={UserRound} label="Profile" />
       </div>
 
+      <GetStarted
+        linkCount={linkItems.length}
+        clickCount={Number(summary.clicks || 0)}
+      />
+
       {stats.error ? <ErrorNote message={stats.error} onRetry={stats.reload} /> : null}
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
@@ -135,10 +146,10 @@ function OverviewPage() {
             hint="Balances from D'Ah Glow commissions"
             action={
               <Link
-                to="/earnings"
+                to="/earnings/history"
                 className="flex items-center gap-1 text-[11.5px] text-white/45 transition hover:text-white"
               >
-                See details <ArrowRight className="h-3 w-3" />
+                See all <ArrowRight className="h-3 w-3" />
               </Link>
             }
           />
@@ -233,7 +244,7 @@ function OverviewPage() {
               <ProductCard
                 key={product.handle || product.title}
                 product={product}
-                onSelect={(item) => openCreate(productUrlFromHandle(item.handle))}
+                onSelect={(item) => setPreview(item)}
               />
             ))}
           </div>
@@ -244,6 +255,39 @@ function OverviewPage() {
             description="Your manager hasn't enabled any products for ambassador links. Check back soon."
           />
         )}
+      </section>
+
+      <section className="space-y-3">
+        <SectionHeading
+          title="Top creator strategies"
+          hint="Formats that convert, with hooks you can copy"
+          action={
+            <Link
+              to="/inspiration"
+              className="flex items-center gap-1 text-[11.5px] text-white/45 transition hover:text-white"
+            >
+              View all <ArrowRight className="h-3 w-3" />
+            </Link>
+          }
+        />
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {FEATURED_TOPICS.map((topic) => (
+            <Link
+              key={topic.slug}
+              to="/inspiration/$topic"
+              params={{ topic: topic.slug }}
+              className="glass-tile group rounded-2xl p-4 transition hover:border-white/20"
+            >
+              <p className="flex items-center justify-between text-[13px] text-white/90">
+                {topic.label}
+                <ArrowRight className="h-3.5 w-3.5 text-white/30 transition group-hover:text-[#ebc9a0]" />
+              </p>
+              <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-relaxed text-white/40">
+                {topic.description}
+              </p>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-3">
@@ -288,6 +332,20 @@ function OverviewPage() {
           />
         )}
       </section>
+
+      {preview ? (
+        <ProductPreviewModal
+          key={preview.handle || preview.title}
+          product={preview}
+          link={linkItems.find((item) => item.product_handle === preview.handle) || null}
+          commissionRate={commissionRate}
+          onClose={() => setPreview(null)}
+          onLinked={() => {
+            linksRes.reload();
+            stats.reload();
+          }}
+        />
+      ) : null}
 
       <CreateLinkModal
         open={createOpen}

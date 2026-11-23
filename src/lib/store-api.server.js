@@ -11,10 +11,23 @@ export const ALLOWED_ACTIONS = [
   "product",
   "create_link",
   "links",
+  "delete_link",
   "stats",
+  "commissions",
   "payouts",
   "request_payout",
+  "update_profile",
 ];
+
+const PROFILE_FIELDS = {
+  display_name: 120,
+  phone: 40,
+  email: 160,
+  country: 80,
+  instagram: 80,
+  tiktok: 80,
+  post_channels: 200,
+};
 
 export function pickPayload(action, body) {
   const payload = {};
@@ -26,6 +39,17 @@ export function pickPayload(action, body) {
     }
     if (body?.method) payload.method = String(body.method).slice(0, 40);
     if (body?.notes) payload.notes = String(body.notes).slice(0, 500);
+  }
+  if (action === "delete_link") {
+    if (body?.link_id) payload.link_id = String(body.link_id).slice(0, 120);
+    if (body?.product_handle) payload.product_handle = String(body.product_handle).slice(0, 200);
+  }
+  if (action === "update_profile") {
+    for (const [key, max] of Object.entries(PROFILE_FIELDS)) {
+      if (body?.[key] !== undefined && body?.[key] !== null) {
+        payload[key] = String(body[key]).slice(0, max);
+      }
+    }
   }
   return payload;
 }

@@ -3,6 +3,7 @@ import { Check, Copy, ExternalLink, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Image } from "@/components/ui/image";
 import { copyText, money, number, percent, shareUrl } from "@/lib/format";
+import { markStarted } from "@/lib/getStarted";
 
 function MiniStat({ label, value, tone = "" }) {
   return (
@@ -21,6 +22,7 @@ export default function LinkCard({ link, image, commissionRate }) {
   const copy = async () => {
     const ok = await copyText(url);
     if (ok) {
+      markStarted("shared");
       setCopied(true);
       toast.success("Referral link copied");
       setTimeout(() => setCopied(false), 2000);
@@ -31,7 +33,10 @@ export default function LinkCard({ link, image, commissionRate }) {
 
   const share = async () => {
     const outcome = await shareUrl(url, title);
-    if (outcome === "copied") toast.success("Link copied, ready to share");
+    if (outcome === "copied") {
+      markStarted("shared");
+      toast.success("Link copied, ready to share");
+    }
     if (outcome === "failed") toast.error("We could not share the link.");
   };
 

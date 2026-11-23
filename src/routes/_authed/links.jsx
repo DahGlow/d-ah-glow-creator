@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Link2, Package, Search, Sparkles } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Link2, Package, Search, Sparkles } from "lucide-react";
 import CreateLinkModal from "@/components/creator/CreateLinkModal";
 import EmptyState from "@/components/creator/EmptyState";
 import ErrorNote from "@/components/creator/ErrorNote";
 import { PageHeading, SectionHeading } from "@/components/creator/Headings";
 import LinkCard from "@/components/creator/LinkCard";
 import ProductCard from "@/components/creator/ProductCard";
+import ProductPreviewModal from "@/components/creator/ProductPreviewModal";
 import useAmbassadorResource from "@/hooks/useAmbassadorResource";
 import { useCreatorSession } from "@/lib/creatorSession";
-import { listFrom, number, percent, productUrlFromHandle } from "@/lib/format";
+import { listFrom, number, percent } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/links")({
   head: () => ({ meta: [{ title: "My links · D'Ah Glow Creator" }] }),
@@ -32,6 +33,7 @@ function LinksPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [productSearch, setProductSearch] = useState("");
+  const [preview, setPreview] = useState(null);
 
   const profile = session?.profile || {};
   const commissionRate = profile.commission_rate;
@@ -101,7 +103,18 @@ function LinksPage() {
       {linksRes.error ? <ErrorNote message={linksRes.error} onRetry={linksRes.reload} /> : null}
 
       <section className="space-y-3">
-        <SectionHeading title="Your ambassador links" hint={`${number(linkItems.length)} created`} />
+        <SectionHeading
+          title="Your ambassador links"
+          hint={`${number(linkItems.length)} created`}
+          action={
+            <Link
+              to="/links/all"
+              className="flex items-center gap-1 text-[11.5px] text-white/45 transition hover:text-white"
+            >
+              View all <ArrowRight className="h-3 w-3" />
+            </Link>
+          }
+        />
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -199,10 +212,7 @@ function LinksPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {visibleProducts.map((product) => (
               <div key={product.handle || product.title} className="w-full [&>div]:w-full">
-                <ProductCard
-                  product={product}
-                  onSelect={(item) => openCreate(productUrlFromHandle(item.handle))}
-                />
+                <ProductCard product={product} onSelect={(item) => setPreview(item)} />
               </div>
             ))}
           </div>
@@ -218,6 +228,17 @@ function LinksPage() {
           />
         )}
       </section>
+
+      {preview ? (
+        <ProductPreviewModal
+          key={preview.handle || preview.title}
+          product={preview}
+          link={linkItems.find((item) => item.product_handle === preview.handle) || null}
+          commissionRate={commissionRate}
+          onClose={() => setPreview(null)}
+          onLinked={() => linksRes.reload()}
+        />
+      ) : null}
 
       <CreateLinkModal
         open={createOpen}

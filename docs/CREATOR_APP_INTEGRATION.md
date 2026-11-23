@@ -34,7 +34,18 @@ AMBASSADOR_ENDPOINT = ${STORE_API_BASE}/api/ambassador
 | `POST` | `/api/ambassador/webhook` | no (Shopify only) |
 
 Supported actions, all proxied by this app and restricted to this list server-side:
-`me`, `products`, `product`, `create_link`, `links`, `stats`, `payouts`, `request_payout`.
+`me`, `products`, `product`, `create_link`, `links`, `delete_link`, `stats`, `commissions`,
+`payouts`, `request_payout`, `update_profile`.
+
+- `commissions` → `{ success, commissions: [{ id, product_title, image, amount, status: "pending" | "paid" | "reversed", created_at }] }`,
+  used by the Earning history screen (All / Paid / Pending tabs).
+- `delete_link` → `{ product_handle, link_id }`, used by Tracking links; answers
+  `{ success: true }` once the link stops tracking.
+- `update_profile` → any of `display_name`, `phone`, `email`, `country`, `instagram`,
+  `tiktok`, `post_channels`; answers `{ success: true, profile }` with the saved profile.
+
+These three actions are new: the store app must implement them before the Earning
+history, link deletion and profile editing screens can save.
 
 ### Live status (verified 2026-11-23)
 
