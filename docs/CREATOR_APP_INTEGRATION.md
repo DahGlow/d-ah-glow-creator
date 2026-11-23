@@ -47,15 +47,38 @@ Supported actions, all proxied by this app and restricted to this list server-si
 These three actions are new: the store app must implement them before the Earning
 history, link deletion and profile editing screens can save.
 
-### Live status (verified 2026-11-23)
+### Live status (re-verified 2026-11-23)
 
-`POST https://glow-functional-style-hub.base44.app/api/ambassador` currently answers
-**404** with the store's HTML not-found page, for every action and with or without a
-Bearer token. The same 404 is returned for an intentionally nonexistent path, so the
-route is not deployed on the store app at that host (`fr.dahglow.com` behaves the same).
+`STORE_API_BASE` (`https://glow-functional-style-hub.base44.app`) is the correct store
+app: it serves the same site as `fr.dahglow.com`. `POST /api/ambassador` is **not
+deployed** on it:
 
-Until the store app deploys that route, the Creator portal is complete but its data
-calls return the friendly "service not available" state. Nothing is simulated.
+| Request | Answer |
+| --- | --- |
+| `POST /api/ambassador` with a JSON body | `404` + the store's HTML shell |
+| `POST /api/ambassador` with `Accept: application/json` | `406` `{"error":"Only HTML requests are supported here"}` |
+| `POST /api/ambassador/me`, `/api/ambassadors`, `/api/creator`, `/api/partner`, … | the same `404` HTML shell |
+| `POST /functions/ambassador` (and 12 other candidate names) | `404` `Backend function '<name>' not found or not deployed` |
+
+An intentionally nonexistent path answers exactly the same way, so the route is
+missing on the store app, not the host. Until the store app deploys it, every Creator
+data call answers `ENDPOINT_UNAVAILABLE`; nothing is simulated, and the portal picks
+the route up with no change here.
+
+### How failures are reported
+
+`callAmbassador` classifies every failure instead of collapsing them into one message,
+and logs `{action, http_status, content_type, duration_ms, error_name, error_message}`
+server-side, never the token, the request body or the response body:
+
+- `ENDPOINT_UNAVAILABLE` — 404/405/406/415, or a non-JSON answer
+- `NETWORK_ERROR` — `fetch` threw (connection refused, DNS, TLS)
+- `TIMEOUT` — `AbortSignal.timeout(15000)` fired
+- `UNAUTHORIZED` — 401 from the store
+- `BAD_RESPONSE` — JSON that is neither a success nor a coded error, or a 5xx
+
+The store's own business codes (`AMBASSADOR_NOT_ACTIVE`, `PRODUCT_NOT_ELIGIBLE`, …) are
+passed through unchanged.
 
 ## 3. Login architecture (passwordless email code)
 

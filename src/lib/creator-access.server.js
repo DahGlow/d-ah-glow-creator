@@ -1,6 +1,13 @@
 import { callAmbassador } from "@/lib/store-api.server";
 import { findAccess } from "@/lib/creator-session.server";
 
+const TRANSPORT_WARNINGS = {
+  ENDPOINT_UNAVAILABLE: "The D'Ah Glow ambassador service is not available right now.",
+  TIMEOUT: "The D'Ah Glow ambassador service did not answer in time.",
+  NETWORK_ERROR: "We could not connect to the D'Ah Glow ambassador service.",
+  BAD_RESPONSE: "The D'Ah Glow ambassador service returned an unexpected response.",
+};
+
 /**
  * Resolves the ambassador's live state from the store backend using the
  * server-side token. Never returns the token itself.
@@ -66,9 +73,16 @@ export async function resolveAccess(service, email) {
     };
   }
 
+  const transportCode = TRANSPORT_WARNINGS[code]
+    ? code
+    : status === 0
+      ? "NETWORK_ERROR"
+      : "BAD_RESPONSE";
+
   return {
     status: "active",
-    warning: data?.message || "We could not reach the ambassador service just now.",
+    code: transportCode,
+    warning: TRANSPORT_WARNINGS[transportCode],
     profile: null,
     balance: null,
     settings: null,

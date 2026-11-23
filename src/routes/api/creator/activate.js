@@ -2,6 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { findAccess, readSession } from "@/lib/creator-session.server";
 import { callAmbassador } from "@/lib/store-api.server";
 
+// One message per transport failure, so "endpoint not deployed", "no network",
+// "timeout" and "unexpected response" are never reported as the same thing.
+const TRANSPORT_MESSAGES = {
+  ENDPOINT_UNAVAILABLE:
+    "The D'Ah Glow ambassador service is not available yet, so your token could not be checked. Please contact your ambassador manager.",
+  TIMEOUT: "The D'Ah Glow ambassador service did not answer in time. Please try again.",
+  NETWORK_ERROR:
+    "We could not connect to the D'Ah Glow ambassador service. Please try again in a few minutes.",
+  BAD_RESPONSE:
+    "The D'Ah Glow ambassador service returned an unexpected response, so your token could not be checked.",
+};
+
 export const Route = createFileRoute("/api/creator/activate")({
   server: {
     handlers: {
@@ -57,19 +69,10 @@ export const Route = createFileRoute("/api/creator/activate")({
           );
         }
 
-        if (
-          data?.code === "ENDPOINT_UNAVAILABLE" ||
-          data?.code === "NETWORK_ERROR" ||
-          data?.code === "BAD_RESPONSE"
-        ) {
+        if (TRANSPORT_MESSAGES[data?.code]) {
           return Response.json(
-            {
-              success: false,
-              code: data.code,
-              message:
-                "We could not reach the D'Ah Glow ambassador service to verify that token. Please try again in a few minutes.",
-            },
-            { status: 503 }
+            { success: false, code: data.code, message: TRANSPORT_MESSAGES[data.code] },
+            { status: data.code === "TIMEOUT" ? 504 : 503 }
           );
         }
 
