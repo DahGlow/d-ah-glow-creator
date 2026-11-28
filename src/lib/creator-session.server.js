@@ -27,8 +27,11 @@ export function isSecureRequest(request) {
 }
 
 export function sessionCookie(request, value, maxAge) {
-  const secure = isSecureRequest(request) ? "; Secure" : "";
-  return `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  // The portal is served over https and also runs inside the builder preview
+  // iframe, which is a cross-site context: a SameSite=Lax cookie is stored but
+  // never sent back there, so every request looked signed out. SameSite=None
+  // with Secure keeps the session working in the preview and on the live site.
+  return `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${maxAge}`;
 }
 
 export function clearedSessionCookie(request) {

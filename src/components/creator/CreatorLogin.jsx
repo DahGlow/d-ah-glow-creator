@@ -45,6 +45,18 @@ export default function CreatorLogin() {
         return;
       }
 
+      // Make sure the browser kept the session cookie before leaving this page,
+      // so a blocked cookie is reported instead of bouncing back to sign in.
+      const check = await fetch("/api/creator/session", { credentials: "same-origin" });
+      const sessionData = await check.json().catch(() => ({}));
+      if (!sessionData.authenticated) {
+        setError(
+          "Your browser blocked the sign-in session. Allow cookies for this site, then try again."
+        );
+        setSubmitting(false);
+        return;
+      }
+
       navigate({ to: data.status === "active" ? "/" : "/access" });
     } catch {
       setError("Something went wrong. Check your connection and try again.");
@@ -203,4 +215,4 @@ export default function CreatorLogin() {
       </div>
     </div>
   );
-}i want you to fix error after i put an email pasword for login its still redirect to login again
+}

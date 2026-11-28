@@ -3,7 +3,7 @@
  * The applicant is anonymous: an HttpOnly cookie holds an opaque token, and only
  * its SHA-256 hash is stored on the application record.
  */
-import { asList, isSecureRequest, parseCookies, randomHex, sha256 } from "@/lib/creator-session.server";
+import { asList, parseCookies, randomHex, sha256 } from "@/lib/creator-session.server";
 
 export const APPLY_COOKIE = "dg_apply";
 export const APPLY_TTL_SECONDS = 60 * 60 * 24 * 7;
@@ -11,8 +11,9 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const REVIEW_HOURS = 48;
 
 export function applyCookie(request, value, maxAge) {
-  const secure = isSecureRequest(request) ? "; Secure" : "";
-  return `${APPLY_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  // SameSite=None + Secure so the applicant cookie survives the preview iframe,
+  // where a Lax cookie is never sent back.
+  return `${APPLY_COOKIE}=${value}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${maxAge}`;
 }
 
 export function clearedApplyCookie(request) {
