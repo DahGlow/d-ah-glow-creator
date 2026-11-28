@@ -297,4 +297,8 @@ export default function CreatorLogin() {
       </div>
     </div>
   );
-}
+}please ai dmin → Ambassadors → Add ambassador now asks for the creator's email and a password (plus name, username, commission). No email is sent and no code is issued: the admin hands those two values to the creator. It also works for a creator who has no store account yet, and links the store account when that email already has one.
+Ambassador sign-in by password: POST /api/ambassador with {"action":"login","email":…,"password":…} returns the amb_… Bearer token and the profile, so the Creator app logs in with email + password instead of a code. Also added set_password (change it from inside the app) and logout (revokes the token).
+Ambassador profile page in the admin now has a password box with "Save password" to reset it at any time, next to the API token generator.
+Passwords are salted PBKDF2-SHA256 hashes stored on the ambassador profile; the plain password is never stored, and sign-in attempts are rate-limited per IP and per email.
+Tested live: password login returned a token and profile, a wrong password returned 401 INVALID_CREDENTIALS, and the temporary test ambassador was deleted afterwards. Production build passes. This only covers ambassador accounts: regular storefront accounts still use Base44's own email verification, which is what fails when the sending domain isn't verified in Resend.
