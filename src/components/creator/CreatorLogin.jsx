@@ -302,3 +302,31 @@ Ambassador sign-in by password: POST /api/ambassador with {"action":"login","ema
 Ambassador profile page in the admin now has a password box with "Save password" to reset it at any time, next to the API token generator.
 Passwords are salted PBKDF2-SHA256 hashes stored on the ambassador profile; the plain password is never stored, and sign-in attempts are rate-limited per IP and per email.
 Tested live: password login returned a token and profile, a wrong password returned 401 INVALID_CREDENTIALS, and the temporary test ambassador was deleted afterwards. Production build passes. This only covers ambassador accounts: regular storefront accounts still use Base44's own email verification, which is what fails when the sending domain isn't verified in Resend.
+### Password sign-in (no email, no code)
+
+An administrator creates the ambassador account in **Admin → Ambassadors → Add ambassador**, typing the
+creator's email and a password. Nothing is emailed: the admin gives those two values to the creator.
+
+The Creator app signs in with:
+
+```bash
+curl -X POST "https://glow-functional-style-hub.base44.app/api/ambassador" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"login","email":"creator@example.com","password":"their-password"}'
+```
+
+```json
+{
+  "success": true,
+  "token": "amb_…",
+  "token_type": "Bearer",
+  "issued_at": "2026-11-27T23:00:00.000Z",
+  "profile": { "username": "thatgirldawi", "display_name": "Dawi", "email": "creator@example.com", "status": "active", "commission_rate": 10 }
+}
+```
+
+Store `token` securely and send it as `Authorization: Bearer amb_…` on every other action. Signing in again
+issues a fresh token and invalidates the previous one. Errors: `422 VALIDATION_ERROR` (missing field),
+`401 INVALID_CREDENTIALS` (wrong email or password), `403 AMBASSADOR_NOT_ACTIVE`, `429 RATE_LIMITED`.
+Passwords are stored only as a salted PBKDF2 hash. `set_password` changes it from inside the app
+(`current_password` required once a password exists); `logout` revokes the token.
