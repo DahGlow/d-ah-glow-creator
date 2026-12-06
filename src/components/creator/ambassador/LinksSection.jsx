@@ -197,7 +197,7 @@ export default function LinksSection({
                 event.preventDefault();
                 confirmDelete();
               }}
-              className="h-10 rounded-xl bg-red-600 text-[12px] text-white hover:bg-red-700"
+              className="h-10 rounded-xl bg-red-600 text-[12px] text-neutral-50 hover:bg-red-700"
             >
               {deleting ? "Deleting..." : "Delete link"}
             </AlertDialogAction>

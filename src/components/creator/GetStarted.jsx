@@ -8,7 +8,7 @@ function Step({ done, title, hint }) {
       <span
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
           done
-            ? "border-emerald-600 bg-emerald-600 text-white"
+            ? "border-emerald-600 bg-emerald-600 text-neutral-50"
             : "border-neutral-300 text-neutral-300"
         }`}
       >
