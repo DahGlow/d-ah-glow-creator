@@ -305,3 +305,156 @@
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Light creator portal skin + plain (reduced motion) appearance.
+   The signed-in portal is always light. Plain mode also lightens the sign-in
+   and become-ambassador screens, where the video background is replaced.
+   ------------------------------------------------------------------------- */
+
+:is(.portal-light, .plain-mode) .glass,
+:is(.portal-light, .plain-mode) .glass-tile,
+:is(.portal-light, .plain-mode) .glass-quiet {
+  background-color: #ffffff;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:is(.portal-light, .plain-mode) .glass-field {
+  background-color: #ffffff;
+  border: 1px solid #e2e2e2;
+  color: #111111;
+}
+
+:is(.portal-light, .plain-mode) .glass-field::placeholder {
+  color: #a3a3a3;
+}
+
+:is(.portal-light, .plain-mode) .glass-field:focus {
+  background-color: #ffffff;
+  border-color: #111111;
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
+}
+
+:is(.portal-light, .plain-mode) .glass-btn {
+  background-color: #ffffff;
+  border: 1px solid #e2e2e2;
+  color: #111111;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:is(.portal-light, .plain-mode) .glass-btn:hover:not(:disabled) {
+  background-color: #f6f6f6;
+  border-color: #d6d6d6;
+}
+
+:is(.portal-light, .plain-mode) .gold-btn,
+:is(.portal-light, .plain-mode) .solid-btn {
+  background-image: none;
+  background-color: #111111;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+:is(.portal-light, .plain-mode) .gold-btn:hover:not(:disabled),
+:is(.portal-light, .plain-mode) .solid-btn:hover:not(:disabled) {
+  background-color: #000000;
+  filter: none;
+}
+
+:is(.portal-light, .plain-mode) .label-xs {
+  color: #8a8a8a;
+}
+
+/* The light design uses one sans family for headings, numbers and body copy. */
+:is(.portal-light, .plain-mode) .font-display {
+  font-family: var(--font-body);
+}
+
+:is(.portal-light, .plain-mode) .hairline {
+  border-color: #ebebeb;
+}
+
+/* Text */
+:is(.portal-light, .plain-mode) :is(.text-white, .text-white\/95, .text-white\/90, .text-white\/85, .text-white\/80, .text-white\/75, .text-white\/70) {
+  color: #111111;
+}
+
+:is(.portal-light, .plain-mode) :is(.text-white\/65, .text-white\/60, .text-white\/55, .text-white\/50) {
+  color: #525252;
+}
+
+:is(.portal-light, .plain-mode) :is(.text-white\/45, .text-white\/40, .text-white\/35, .text-white\/30, .text-white\/25, .text-white\/20) {
+  color: #737373;
+}
+
+:is(.portal-light, .plain-mode) .hover\:text-white:hover {
+  color: #111111;
+}
+
+:is(.portal-light, .plain-mode) :is(.text-\[\#ebc9a0\], .text-\[\#f2ddc2\]) {
+  color: #8a6a3f;
+}
+
+/* Fills and borders */
+:is(.portal-light, .plain-mode) :is(.bg-white\/5, .bg-white\/8, .bg-white\/10, .bg-white\/12, .bg-white\/25, .bg-white\/\[0\.035\], .bg-white\/\[0\.04\]) {
+  background-color: #f5f5f5;
+}
+
+:is(.portal-light, .plain-mode) :is(.border-white\/8, .border-white\/10, .border-white\/12, .border-white\/15, .border-white\/20) {
+  border-color: #ebebeb;
+}
+
+:is(.portal-light, .plain-mode) .ring-white\/25 {
+  --tw-ring-color: #e5e5e5;
+}
+
+:is(.portal-light, .plain-mode) :is(.bg-\[\#0b0b10\]\/90, .bg-\[\#0b0b10\]\/95) {
+  background-color: #ffffff;
+}
+
+/* Status accents */
+:is(.portal-light, .plain-mode) :is(.text-emerald-300\/90, .text-emerald-300\/80, .text-emerald-300\/70, .text-emerald-300) {
+  color: #15803d;
+}
+
+:is(.portal-light, .plain-mode) :is(.bg-emerald-400\/12, .bg-emerald-400\/20) {
+  background-color: #dcfce7;
+}
+
+:is(.portal-light, .plain-mode) :is(.text-amber-300\/90, .text-amber-200\/90) {
+  color: #b45309;
+}
+
+:is(.portal-light, .plain-mode) :is(.text-red-200, .text-red-200\/85, .text-red-300\/90, .text-red-300\/80) {
+  color: #b91c1c;
+}
+
+:is(.portal-light, .plain-mode) :is(.bg-red-400\/10, .bg-red-400\/8) {
+  background-color: #fee2e2;
+}
+
+:is(.portal-light, .plain-mode) .border-red-300\/20 {
+  border-color: #fecaca;
+}
+
+:is(.portal-light, .plain-mode) .ring-red-300\/20 {
+  --tw-ring-color: #fecaca;
+}
+
+/* Plain mode: no motion anywhere, and a plain white page. */
+.plain-mode body {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.plain-mode *,
+.plain-mode *::before,
+.plain-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

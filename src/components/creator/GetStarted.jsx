@@ -1,27 +1,23 @@
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, Circle, Sparkles } from "lucide-react";
-import GlassCard from "@/components/creator/GlassCard";
+import { Check, Circle } from "lucide-react";
 import { useStartedFlags } from "@/lib/getStarted";
 
 function Step({ done, title, hint }) {
   return (
-    <li className="flex items-start gap-3 border-b border-white/8 py-3 last:border-0">
+    <li className="flex items-start gap-3 border-b border-neutral-200 py-3 last:border-0">
       <span
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-          done ? "bg-emerald-400/20 text-emerald-300" : "bg-white/8 text-white/30"
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+          done
+            ? "border-emerald-600 bg-emerald-600 text-white"
+            : "border-neutral-300 text-neutral-300"
         }`}
       >
-        {done ? <Check className="h-3 w-3" /> : <Circle className="h-2 w-2" />}
+        {done ? <Check className="h-3 w-3" strokeWidth={3} /> : <Circle className="h-1.5 w-1.5 fill-current" />}
       </span>
       <div className="min-w-0">
-        <p className={`text-[13px] ${done ? "text-white/85" : "text-white/60"}`}>{title}</p>
-        <p className="mt-0.5 text-[11.5px] leading-relaxed text-white/40">{hint}</p>
+        <p className={`text-[13px] ${done ? "text-neutral-900" : "text-neutral-700"}`}>{title}</p>
+        <p className="mt-0.5 text-[11.5px] leading-relaxed text-neutral-500">{hint}</p>
       </div>
-      {done ? (
-        <span className="ml-auto shrink-0 text-[10px] uppercase tracking-[0.14em] text-emerald-300/80">
-          Done
-        </span>
-      ) : null}
     </li>
   );
 }
@@ -38,50 +34,39 @@ export default function GetStarted({ linkCount = 0, clickCount = 0 }) {
   const done = [picked, inspired, shared].filter(Boolean).length;
 
   return (
-    <GlassCard className="p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="label-xs">Get started</p>
-          <p className="mt-1.5 text-[12.5px] text-white/45">
-            {done === 3 ? "You're all set. Keep posting." : `${done} of 3 done`}
-          </p>
+    <div className="rounded-[22px] bg-gradient-to-br from-neutral-300 via-neutral-100 to-neutral-300 p-px shadow-[0_1px_2px_rgba(17,17,17,0.05)]">
+      <div className="rounded-[21px] bg-white p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900">
+              Get started
+            </h2>
+            <p className="mt-1.5 text-[12px] text-neutral-500">
+              {done === 3 ? "You're all set. Keep posting." : `${done} of 3 done`}
+            </p>
+          </div>
+          <Link
+            to="/inspiration"
+            className="flex shrink-0 items-center rounded-full border border-neutral-300 px-3.5 py-1.5 text-[11.5px] font-medium text-neutral-800 transition hover:border-neutral-900 hover:text-neutral-900"
+          >
+            How to Guide
+          </Link>
         </div>
-        <Link
-          to="/inspiration"
-          className="glass-btn flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px]"
-        >
-          <Sparkles className="h-3 w-3 text-[#ebc9a0]" />
-          How to guide
-        </Link>
+
+        <ul className="mt-3">
+          <Step done={picked} title="Pick a style to promote" hint="And get your commission-ready link!" />
+          <Step
+            done={inspired}
+            title="Get inspired by top creators"
+            hint="Hooks, tips and examples for every format"
+          />
+          <Step
+            done={shared}
+            title="Create and share your first post"
+            hint="Use your link, share with your followers and earn!"
+          />
+        </ul>
       </div>
-
-      <ul className="mt-3">
-        <Step
-          done={picked}
-          title="Pick a style to promote"
-          hint="And get your commission-ready link!"
-        />
-        <Step
-          done={inspired}
-          title="Get inspired by top creators"
-          hint="Hooks, tips and examples for every format"
-        />
-        <Step
-          done={shared}
-          title="Create and share your first post"
-          hint="Use your link, share with your followers and earn!"
-        />
-      </ul>
-
-      {done < 3 ? (
-        <Link
-          to="/links"
-          className="glass-btn mt-3 flex h-10 items-center justify-center gap-1.5 rounded-xl text-[12px]"
-        >
-          {picked ? "Copy my link" : "Create my first link"}
-          <ChevronDown className="h-3 w-3 -rotate-90" />
-        </Link>
-      ) : null}
-    </GlassCard>
+    </div>
   );
 }
