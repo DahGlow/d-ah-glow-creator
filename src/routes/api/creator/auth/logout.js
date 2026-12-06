@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { clearedSessionCookie, readSession } from "@/lib/creator-session.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 export const Route = createFileRoute("/api/creator/auth/logout")({
   server: {
     handlers: {
       POST: async ({ request, context }) => {
-        const service = context.getBase44().asServiceRole;
-        const session = await readSession(request, context.getBase44());
+        const service = serviceClient(context);
+        const session = await readSession(request, service);
         if (session) {
           await service.entities.CreatorSession.delete(session.id).catch(() => {});
         }

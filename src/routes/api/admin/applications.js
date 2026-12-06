@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireUserRoute } from "@/lib/auth-middleware";
 import { findAccess } from "@/lib/creator-session.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 const DECISIONS = ["approve", "reject", "save_token"];
 
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/api/admin/applications")({
           );
         }
 
-        const service = context.getBase44().asServiceRole;
+        const service = serviceClient(context);
 
         let application;
         try {

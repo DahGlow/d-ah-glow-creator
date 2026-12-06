@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { clean, readApplication } from "@/lib/application.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 const MAX_HANDLES = 8;
 const MAX_LINKS = 8;
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/api/apply/submit")({
   server: {
     handlers: {
       POST: async ({ request, context }) => {
-        const service = context.getBase44().asServiceRole;
+        const service = serviceClient(context);
         const application = await readApplication(request, service);
 
         if (!application) {

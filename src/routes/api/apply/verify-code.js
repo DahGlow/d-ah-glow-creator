@@ -7,6 +7,7 @@ import {
   findApplicationByEmail,
   issueApplyToken,
 } from "@/lib/application.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 export const Route = createFileRoute("/api/apply/verify-code")({
   server: {
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/api/apply/verify-code")({
           );
         }
 
-        const service = context.getBase44().asServiceRole;
+        const service = serviceClient(context);
 
         const rows = asList(
           await service.entities.ApplicationCode.filter(

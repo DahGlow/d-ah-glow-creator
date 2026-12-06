@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { findAccess, readSession } from "@/lib/creator-session.server";
 import { ALLOWED_ACTIONS, callAmbassador, pickPayload } from "@/lib/store-api.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 export const Route = createFileRoute("/api/creator/ambassador")({
   server: {
     handlers: {
       POST: async ({ request, context }) => {
-        const base44 = context.getBase44();
-        const session = await readSession(request, base44);
+        const service = serviceClient(context);
+        const session = await readSession(request, service);
 
         if (!session) {
           return Response.json(
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/api/creator/ambassador")({
           );
         }
 
-        const access = await findAccess(base44.asServiceRole, session.email);
+        const access = await findAccess(service, session.email);
 
         if (!access?.ambassador_token) {
           return Response.json(

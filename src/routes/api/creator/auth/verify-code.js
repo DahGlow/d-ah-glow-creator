@@ -8,6 +8,7 @@ import {
   SESSION_TTL_REMEMBERED,
 } from "@/lib/creator-session.server";
 import { resolveAccess } from "@/lib/creator-access.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/api/creator/auth/verify-code")({
           );
         }
 
-        const service = context.getBase44().asServiceRole;
+        const service = serviceClient(context);
 
         const rows = asList(
           await service.entities.CreatorLoginCode.filter(

@@ -8,6 +8,7 @@ import {
   SESSION_TTL_REMEMBERED,
 } from "@/lib/creator-session.server";
 import { callAmbassador } from "@/lib/store-api.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/api/creator/auth/login")({
           );
         }
 
-        const service = context.getBase44().asServiceRole;
+        const service = serviceClient(context);
 
         // Only the email and password are forwarded; nothing else from the request.
         const { status, data } = await callAmbassador({

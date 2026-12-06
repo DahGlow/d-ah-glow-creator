@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { findAccess, readSession } from "@/lib/creator-session.server";
 import { callAmbassador } from "@/lib/store-api.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 // One message per transport failure, so "endpoint not deployed", "no network",
 // "timeout" and "unexpected response" are never reported as the same thing.
@@ -18,9 +19,8 @@ export const Route = createFileRoute("/api/creator/activate")({
   server: {
     handlers: {
       POST: async ({ request, context }) => {
-        const base44 = context.getBase44();
-        const service = base44.asServiceRole;
-        const session = await readSession(request, base44);
+        const service = serviceClient(context);
+        const session = await readSession(request, service);
 
         if (!session) {
           return Response.json(

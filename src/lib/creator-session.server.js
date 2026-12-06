@@ -55,11 +55,10 @@ export function asList(result) {
   return [];
 }
 
-export async function readSession(request, base44) {
+export async function readSession(request, service) {
   const raw = parseCookies(request)[SESSION_COOKIE];
   if (!raw) return null;
 
-  const service = base44.asServiceRole;
   const hash = await sha256(raw);
   const rows = asList(await service.entities.CreatorSession.filter({ session_hash: hash }, { limit: 1 }));
   const session = rows[0];

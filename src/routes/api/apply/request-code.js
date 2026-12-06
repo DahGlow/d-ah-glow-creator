@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { asList, sha256 } from "@/lib/creator-session.server";
 import { EMAIL_RE } from "@/lib/application.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 const CODE_TTL_MINUTES = 10;
 const WINDOW_MINUTES = 15;
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/api/apply/request-code")({
           );
         }
 
-        const service = context.getBase44().asServiceRole;
+        const service = serviceClient(context);
         const now = Date.now();
 
         const recent = asList(

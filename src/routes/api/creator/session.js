@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { clearedSessionCookie, readSession } from "@/lib/creator-session.server";
 import { resolveAccess } from "@/lib/creator-access.server";
+import { serviceClient } from "@/lib/privileged.server";
 
 export const Route = createFileRoute("/api/creator/session")({
   server: {
     handlers: {
       GET: async ({ request, context }) => {
-        const base44 = context.getBase44();
-        const session = await readSession(request, base44);
+        const service = serviceClient(context);
+        const session = await readSession(request, service);
 
         if (!session) {
           const response = Response.json({ authenticated: false });
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/api/creator/session")({
           return response;
         }
 
-        const resolved = await resolveAccess(base44.asServiceRole, session.email);
+        const resolved = await resolveAccess(service, session.email);
 
         return Response.json({
           authenticated: true,
