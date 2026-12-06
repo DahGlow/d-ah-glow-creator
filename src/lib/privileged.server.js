@@ -40,8 +40,17 @@ export function serviceClient(context) {
     return createClient({ appId, token, serverUrl: "https://base44.app" });
   }
 
-  console.warn(
-    "[creator] BASE44_ACCESS_TOKEN is not set in this runtime; falling back to the platform service role.",
+  // The platform forwards its service token on the calls it proxies. A worker
+  // deployed outside Base44 (a custom domain pointed at an own Cloudflare
+  // Worker) carries neither, and anonymous writes are rejected by the entity
+  // rules: say so instead of failing with a bare permission error.
+  if (context.serviceRoleAvailable) return base44.asServiceRole;
+
+  console.error(
+    "[creator] No privileged credential in this runtime. Set BASE44_ACCESS_TOKEN as a secret on this worker, or serve the app from Base44 hosting.",
   );
-  return base44.asServiceRole;
+  throw Object.assign(new Error("Creator storage is not configured in this deployment."), {
+    status: 503,
+    code: "STORAGE_UNAVAILABLE",
+  });
 }
