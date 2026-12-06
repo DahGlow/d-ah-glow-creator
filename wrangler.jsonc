@@ -1,7 +1,31 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "base44-tanstack-app",
+  "name": "raspy-hill-bcaf",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "src/server.js"
+  "main": "@tanstack/react-start/server-entry",
+  "vars": {
+		"VITE_BASE44_APP_ID": "6b039f3a0f99a4d018d05036",
+		"VITE_BASE44_APP_BASE_URL": "https://economic-glow-creator-hub.base44.app"
+	},
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": false,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    },
+    "issues": {
+      "enabled": true
+    }
+  },
+	"assets__added": {}
 }
