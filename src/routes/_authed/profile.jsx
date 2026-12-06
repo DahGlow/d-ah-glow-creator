@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Lock, Pencil, ShieldCheck } from "lucide-react";
+import { ChevronRight, LogOut, Pencil, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
+import AppearanceToggle from "@/components/creator/AppearanceToggle";
 import Avatar from "@/components/creator/Avatar";
-import GlassCard from "@/components/creator/GlassCard";
 import ProfileFieldDialog from "@/components/creator/ProfileFieldDialog";
-import { PageHeading, SectionHeading } from "@/components/creator/Headings";
+import useAmbassadorResource from "@/hooks/useAmbassadorResource";
 import { useCreatorSession } from "@/lib/creatorSession";
 import { creatorAuth } from "@/lib/creatorApi";
-import { formatDate, money, percent } from "@/lib/format";
+import { formatDate, listFrom, money, number, percent } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/profile")({
   head: () => ({ meta: [{ title: "Profile · D'Ah Glow Creator" }] }),
@@ -16,17 +17,17 @@ export const Route = createFileRoute("/_authed/profile")({
 
 function Field({ label, value, onEdit }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-white/8 px-4 py-3.5 last:border-0">
+    <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3.5 last:border-0">
       <div className="min-w-0">
-        <p className="label-xs">{label}</p>
-        <p className="mt-1 whitespace-pre-line break-words text-[13px] text-white/85">
+        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">{label}</p>
+        <p className="mt-1 whitespace-pre-line break-words text-[13px] text-neutral-900">
           {value || "Not set"}
         </p>
       </div>
       <button
         type="button"
         onClick={onEdit}
-        className="glass-btn flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px]"
+        className="flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1.5 text-[11px] font-medium text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900"
       >
         <Pencil className="h-3 w-3" />
         Edit
@@ -35,14 +36,30 @@ function Field({ label, value, onEdit }) {
   );
 }
 
+function Detail({ label, value }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3 last:border-0">
+      <span className="text-[11.5px] text-neutral-500">{label}</span>
+      <span className="text-right text-[12.5px] font-medium text-neutral-900">{value}</span>
+    </div>
+  );
+}
+
 function ProfilePage() {
   const { session, refresh } = useCreatorSession();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(null);
+  const payoutsRes = useAmbassadorResource("payouts");
 
   const profile = session?.profile || {};
   const settings = session?.settings || {};
-  const socials = [profile.instagram ? `Instagram · @${profile.instagram}` : null, profile.tiktok ? `TikTok · @${profile.tiktok}` : null]
+  const payouts = listFrom(payoutsRes.data, "payouts");
+  const latestPayout = payouts[0];
+  const firstName = (profile.display_name || profile.username || "creator").split(" ")[0];
+  const socials = [
+    profile.instagram ? `Instagram · @${profile.instagram}` : null,
+    profile.tiktok ? `TikTok · @${profile.tiktok}` : null,
+  ]
     .filter(Boolean)
     .join("\n");
 
@@ -52,39 +69,90 @@ function ProfilePage() {
     navigate({ to: "/login" });
   };
 
-  return (
-    <div className="space-y-5">
-      <PageHeading title="My profile" description="Your ambassador account with D'Ah Glow." />
+  const replay = () => {
+    try {
+      window.localStorage.removeItem("dg_getstarted");
+    } catch {
+      // Storage unavailable: nothing to reset.
+    }
+    window.dispatchEvent(new Event("dg-getstarted"));
+    toast.success("Tutorial reset. Starting from the top.");
+    navigate({ to: "/inspiration" });
+  };
 
-      <GlassCard className="overflow-hidden p-0">
-        <div className="flex flex-wrap items-center gap-4 border-b border-white/8 bg-gradient-to-r from-white/[0.06] to-transparent px-5 py-6">
+  return (
+    <div className="space-y-8">
+      <div className="rounded-2xl bg-neutral-900 px-6 py-7 text-neutral-50">
+        <div className="flex items-center gap-4">
           <Avatar
             name={profile.display_name}
             username={profile.username}
             size="lg"
-            className="shadow-lg"
+            className="ring-2 ring-neutral-700"
           />
           <div className="min-w-0">
-            <p className="font-display text-[26px] leading-tight text-white">
-              {profile.display_name || profile.username || "Creator"}
+            <p className="text-[24px] font-semibold leading-tight">Hi, {firstName}</p>
+            <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.24em] text-neutral-400">
+              Ambassador
             </p>
-            <p className="mt-0.5 text-[12.5px] text-white/45">
+            <p className="mt-2 truncate text-[12px] text-neutral-400">
               {profile.username ? `@${profile.username}` : session?.email}
             </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-emerald-400/12 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-emerald-300/90">
-                {profile.status || "active"}
-              </span>
-              {profile.commission_rate !== undefined && profile.commission_rate !== null ? (
-                <span className="rounded-full bg-white/8 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-white/60">
-                  {percent(profile.commission_rate)} commission
-                </span>
-              ) : null}
-            </div>
           </div>
         </div>
+      </div>
 
-        <div className="px-1 py-1">
+      <section>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900">Payouts</h2>
+        <div className="mt-3 rounded-2xl border border-neutral-200 bg-white p-5">
+          {payoutsRes.loading ? (
+            <p className="text-[13px] text-neutral-500">Loading payouts…</p>
+          ) : latestPayout ? (
+            <>
+              <p className="text-[13px] font-medium text-neutral-900">
+                {number(payouts.length)} payout {payouts.length === 1 ? "request" : "requests"}
+              </p>
+              <p className="mt-1 max-w-md text-[11.5px] leading-relaxed text-neutral-500">
+                Latest: {money(latestPayout.amount)} · {latestPayout.status || "pending"} ·{" "}
+                {formatDate(latestPayout.requested_at || latestPayout.created_date)}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-[13px] font-medium text-neutral-900">No payouts yet</p>
+              <p className="mt-1 max-w-md text-[11.5px] leading-relaxed text-neutral-500">
+                When your available balance reaches the minimum and you request a payout, its status
+                will show up here.
+              </p>
+            </>
+          )}
+          <Link
+            to="/payouts"
+            className="mt-3 inline-flex items-center gap-1 text-[11.5px] font-medium text-neutral-900"
+          >
+            View payouts <ChevronRight className="h-3 w-3" />
+          </Link>
+        </div>
+      </section>
+
+      <Link
+        to="/manage-account"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-5 py-4 transition hover:bg-neutral-50"
+      >
+        <span className="min-w-0">
+          <span className="block text-[13px] font-medium text-neutral-900">Manage account</span>
+          <span className="mt-0.5 block text-[11.5px] leading-relaxed text-neutral-500">
+            Tax forms, personal details, business type and your payout bank account.
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
+      </Link>
+
+      <section>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900">
+          Account details
+        </h2>
+        <div className="mt-3 rounded-2xl border border-neutral-200 bg-white">
           <Field
             label="Full legal name"
             value={profile.display_name}
@@ -177,77 +245,86 @@ function ProfilePage() {
             }
           />
         </div>
-      </GlassCard>
+      </section>
 
-      <GlassCard className="p-5">
-        <SectionHeading title="Account" hint="Set by D'Ah Glow" />
-        <div className="mt-3 space-y-2.5 text-[12.5px]">
-          <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
-            <span className="text-white/45">Commission rate</span>
-            <span className="text-white/85">
-              {profile.commission_rate !== undefined && profile.commission_rate !== null
+      <section>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900">
+          Program details
+        </h2>
+        <div className="mt-3 rounded-2xl border border-neutral-200 bg-white">
+          <Detail
+            label="Commission rate"
+            value={
+              profile.commission_rate !== undefined && profile.commission_rate !== null
                 ? percent(profile.commission_rate)
-                : "—"}
-            </span>
-          </div>
-          <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
-            <span className="text-white/45">Minimum payout</span>
-            <span className="text-white/85">
-              {settings.min_payout !== undefined ? money(settings.min_payout) : "—"}
-            </span>
-          </div>
-          <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
-            <span className="text-white/45">Creator access</span>
-            <span className="text-white/85">
-              {session?.access?.token_hint ? `Token •••• ${session.access.token_hint}` : "Not activated"}
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-white/45">Activated on</span>
-            <span className="text-white/85">
-              {profile.activated_at ? formatDate(profile.activated_at) : "—"}
-            </span>
-          </div>
+                : "—"
+            }
+          />
+          <Detail
+            label="Minimum payout"
+            value={settings.min_payout !== undefined ? money(settings.min_payout) : "—"}
+          />
+          <Detail
+            label="Creator access"
+            value={session?.access?.token_hint ? `Token •••• ${session.access.token_hint}` : "Not activated"}
+          />
+          <Detail
+            label="Activated on"
+            value={profile.activated_at ? formatDate(profile.activated_at) : "—"}
+          />
         </div>
-      </GlassCard>
+      </section>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <GlassCard className="p-5">
-          <SectionHeading title="Managed by D'Ah Glow" />
-          <div className="mt-3 flex gap-2.5">
-            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-white/35" />
-            <p className="text-[12px] leading-relaxed text-white/45">
-              Your username, commission rate and account status stay read-only. Ask your ambassador
-              manager to change them in the D&apos;Ah Glow admin.
-            </p>
+      <section>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900">Appearance</h2>
+        <div className="mt-3 rounded-2xl border border-neutral-200 bg-white">
+          <AppearanceToggle />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900">
+          Help &amp; tutorials
+        </h2>
+        <div className="mt-3 divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
+          <div className="flex items-center justify-between gap-4 px-4 py-4">
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium text-neutral-900">How to Guide</p>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-neutral-500">
+                Replay the walkthrough and start the checklist from the top.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={replay}
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 px-3.5 py-1.5 text-[11.5px] font-medium text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Replay
+            </button>
           </div>
-          <Link
-            to="/support"
-            className="glass-btn mt-4 flex h-10 items-center justify-center rounded-xl text-[12px]"
-          >
-            Contact your manager
+          <Link to="/support" className="flex items-center justify-between gap-4 px-4 py-4">
+            <span className="text-[13px] font-medium text-neutral-900">Contact support</span>
+            <ChevronRight className="h-4 w-4 text-neutral-300" />
           </Link>
-        </GlassCard>
+        </div>
+      </section>
 
-        <GlassCard className="p-5">
-          <SectionHeading title="Security" />
-          <div className="mt-3 flex gap-2.5">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300/70" />
-            <p className="text-[12px] leading-relaxed text-white/45">
-              You sign in with a one-time code emailed to your account. Your ambassador access token is
-              stored on our server and never in this browser.
-            </p>
-          </div>
+      <section>
+        <div className="rounded-2xl border border-neutral-200 bg-white">
           <button
             type="button"
             onClick={logout}
-            className="glass-btn mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-[12px] text-red-200/85"
+            className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            Log out
+            <span className="flex items-center gap-2.5 text-[13px] font-medium text-red-600">
+              <LogOut className="h-4 w-4" />
+              Logout
+            </span>
+            <ChevronRight className="h-4 w-4 text-neutral-300" />
           </button>
-        </GlassCard>
-      </div>
+        </div>
+      </section>
 
       {editing ? (
         <ProfileFieldDialog
@@ -256,7 +333,10 @@ function ProfilePage() {
           description={editing.description}
           fields={editing.fields}
           onClose={() => setEditing(null)}
-          onSaved={refresh}
+          onSaved={async () => {
+            setEditing(null);
+            await refresh();
+          }}
         />
       ) : null}
     </div>

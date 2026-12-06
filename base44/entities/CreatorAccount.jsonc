@@ -1,0 +1,129 @@
+{
+  "name": "CreatorAccount",
+  "type": "object",
+  "description": "Tax, personal and payout bank details a creator manages from Manage account. Full SSN and bank numbers are written server-side and only ever returned masked.",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Creator email, stored lowercase."
+    },
+    "legal_name": {
+      "type": "string"
+    },
+    "contact_email": {
+      "type": "string"
+    },
+    "dob_month": {
+      "type": "string"
+    },
+    "dob_day": {
+      "type": "string"
+    },
+    "dob_year": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "street": {
+      "type": "string"
+    },
+    "apartment": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string"
+    },
+    "postal_code": {
+      "type": "string"
+    },
+    "ssn_last4": {
+      "type": "string",
+      "description": "Last four digits only; the full number is never stored."
+    },
+    "ssn_provided": {
+      "type": "boolean",
+      "default": false
+    },
+    "id_last4": {
+      "type": "string"
+    },
+    "id_provided": {
+      "type": "boolean",
+      "default": false
+    },
+    "business_type": {
+      "type": "string",
+      "description": "Approved business type."
+    },
+    "business_type_requested": {
+      "type": "string"
+    },
+    "business_type_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "pending",
+        "approved"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green"
+      ],
+      "default": "none"
+    },
+    "business_location": {
+      "type": "string"
+    },
+    "tax_edelivery": {
+      "type": "boolean",
+      "default": false
+    },
+    "bank_name": {
+      "type": "string"
+    },
+    "routing_number": {
+      "type": "string",
+      "description": "Server-side only."
+    },
+    "account_number": {
+      "type": "string",
+      "description": "Server-side only."
+    },
+    "routing_last4": {
+      "type": "string"
+    },
+    "account_last4": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -52,6 +52,16 @@ export const ambassador = {
   action: (action, payload = {}) => post("/api/creator/ambassador", { action, ...payload }),
 };
 
+export const creatorPayout = {
+  getMethod: () => request("/api/creator/payout-method"),
+  savePaypal: (paypal_email) => post("/api/creator/payout-method", { paypal_email }),
+};
+
+export const creatorAccount = {
+  get: () => request("/api/creator/account"),
+  save: (patch) => post("/api/creator/account", patch),
+};
+
 export function friendlyMessage(data, fallback = "Something went wrong. Please try again.") {
   if (!data) return fallback;
   return data.message || ERROR_COPY[data.code] || fallback;

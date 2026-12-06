@@ -1,138 +1,214 @@
+import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  Bell,
-  HandCoins,
-  LifeBuoy,
-  Megaphone,
-  ReceiptText,
-  Settings,
-  Sparkles,
-  Wallet,
-} from "lucide-react";
+import { HandCoins, LifeBuoy, Link2, Menu, Settings, Sparkles, TrendingUp, Wallet } from "lucide-react";
+import Avatar from "@/components/creator/Avatar";
 import BackgroundVideo from "@/components/creator/BackgroundVideo";
+import LegalMenu from "@/components/creator/LegalMenu";
 import ProfileMenu from "@/components/creator/ProfileMenu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useAppearance } from "@/lib/appearance";
 import { useCreatorSession } from "@/lib/creatorSession";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+// Plain (reduced motion) keeps the three-item sidebar; the glass appearance
+// shows the full creator navigation.
+const NAV_PLAIN = [
   { label: "Ambassador", to: "/", icon: HandCoins },
   { label: "Inspiration", to: "/inspiration", icon: Sparkles },
-  { label: "Links", to: "/links", icon: Megaphone },
-  { label: "Earnings", to: "/earnings", icon: Wallet },
-  { label: "Payouts", to: "/payouts", icon: ReceiptText },
+  { label: "Profile", to: "/profile", icon: Settings },
+];
+
+const NAV_GLASS = [
+  { label: "Ambassador", to: "/", icon: HandCoins },
+  { label: "Inspiration", to: "/inspiration", icon: Sparkles },
+  { label: "Links", to: "/links", icon: Link2 },
+  { label: "Earnings", to: "/earnings", icon: TrendingUp },
+  { label: "Payouts", to: "/payouts", icon: Wallet },
   { label: "Profile", to: "/profile", icon: Settings },
   { label: "Support", to: "/support", icon: LifeBuoy },
 ];
-
-const MOBILE_NAV = NAV.filter((item) =>
-  ["/", "/inspiration", "/links", "/profile"].includes(item.to)
-);
 
 function isActive(pathname, to) {
   if (to === "/") return pathname === "/";
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
-function NavItem({ item, active, compact = false }) {
+function profileName(profile) {
+  return profile?.display_name || profile?.username || "Creator";
+}
+
+function Brand({ compact = false }) {
+  const { session } = useCreatorSession();
+  const profile = session?.profile || {};
   return (
-    <Link
-      to={item.to}
-      className={cn(
-        "flex items-center gap-3 rounded-xl border px-3 py-2.5 text-[13px] transition",
-        active
-          ? "border-white/15 bg-white/10 text-white"
-          : "border-transparent text-white/55 hover:bg-white/5 hover:text-white/85",
-        compact && "flex-1 flex-col gap-1 rounded-none border-0 px-1 py-1.5 text-[10px]"
-      )}
-    >
-      <item.icon className={cn("h-4 w-4", active ? "text-[#ebc9a0]" : "text-white/40", compact && "h-5 w-5")} />
-      <span className={cn(compact && "tracking-wide")}>{compact ? item.label.split(" ")[0] : item.label}</span>
+    <Link to="/" className="flex items-center gap-3">
+      <Avatar name={profile.display_name} username={profile.username} size={compact ? "sm" : "md"} />
+      <span className="min-w-0">
+        <span className="block truncate text-[12.5px] font-semibold uppercase tracking-[0.22em] text-neutral-900">
+          D&apos;Ah Glow
+        </span>
+        <span className="block text-[9.5px] uppercase tracking-[0.3em] text-neutral-400">Creator</span>
+      </span>
     </Link>
   );
 }
 
-export default function CreatorShell({ children }) {
+function NavItem({ item, active, onNavigate }) {
+  return (
+    <Link
+      to={item.to}
+      onClick={onNavigate}
+      className={cn(
+        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition",
+        active
+          ? "bg-neutral-100 font-semibold text-neutral-900"
+          : "font-medium text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
+      )}
+    >
+      <item.icon className={cn("h-4 w-4", active ? "text-neutral-900" : "text-neutral-400")} />
+      {item.label}
+    </Link>
+  );
+}
+
+function WelcomeBar() {
   const { session } = useCreatorSession();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const profile = session?.profile || {};
-  const displayName = profile.display_name || profile.username || "Creator";
+  return (
+    <div className="mb-7 flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <p className="text-[9.5px] font-medium uppercase tracking-[0.26em] text-white/45">Welcome back</p>
+        <p className="mt-1.5 truncate font-display text-[25px] leading-none text-white sm:text-[28px]">
+          {profileName(profile)}
+        </p>
+      </div>
+      <div className="shrink-0">
+        <ProfileMenu />
+      </div>
+    </div>
+  );
+}
+
+export default function CreatorShell({ children }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { reduceMotion } = useAppearance();
+  const glass = !reduceMotion;
+  const nav = glass ? NAV_GLASS : NAV_PLAIN;
+
+  // Plain mode also lightens portalled dialogs, which live outside this tree.
+  useEffect(() => {
+    document.body.classList.toggle("portal-light", reduceMotion);
+    return () => document.body.classList.remove("portal-light");
+  }, [reduceMotion]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   return (
-    <div className="relative min-h-screen w-full text-white">
-      <BackgroundVideo overlay="light" />
+    <div
+      className={cn(
+        "relative min-h-screen",
+        glass ? "theme-glass" : "portal-light bg-white text-neutral-900"
+      )}
+    >
+      {glass ? <BackgroundVideo /> : null}
 
-      <div className="relative z-10 flex min-h-screen">
-        <aside className="sticky top-0 hidden h-screen w-[252px] shrink-0 flex-col border-r border-white/10 bg-white/[0.035] px-5 py-7 backdrop-blur-2xl lg:flex">
-          <Link to="/" className="flex flex-col gap-1 px-1">
-            <span className="font-display text-[19px] leading-none tracking-[0.28em] text-white/95">
-              D&apos;AH GLOW
-            </span>
-            <span className="text-[9px] uppercase tracking-[0.44em] text-white/40">Creator</span>
-          </Link>
+      <div className="relative z-10">
+        <aside
+          className={cn(
+            "fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col overflow-y-auto px-6 py-8 lg:flex",
+            glass
+              ? "border-r border-white/10 bg-gradient-to-b from-[#2a2420]/92 to-[#141110]/96 backdrop-blur-xl"
+              : "border-r border-neutral-200 bg-white"
+          )}
+        >
+          <Brand />
 
-          <nav className="mt-9 flex flex-col gap-1">
-            {NAV.map((item) => (
+          <nav className="mt-10 space-y-1">
+            {nav.map((item) => (
               <NavItem key={item.to} item={item} active={isActive(pathname, item.to)} />
             ))}
           </nav>
 
-          <div className="mt-auto space-y-3">
-            <ProfileMenu variant="card" />
-            <div className="flex items-center justify-between px-1 text-[10px] text-white/25">
-              <span>Legal &amp; policies</span>
-              <span>© 2026</span>
-            </div>
+          <div className="mt-auto space-y-4 pt-8">
+            {glass ? <ProfileMenu variant="card" /> : null}
+            <LegalMenu />
+            <p className="px-3 text-[10.5px] leading-relaxed text-neutral-400">
+              © 2026 D&apos;Ah Glow. All rights reserved.
+            </p>
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-white/8 bg-black/25 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-10">
-            <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-white/35">Welcome back</p>
-              <p className="truncate font-display text-[20px] leading-tight text-white">{displayName}</p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Notifications"
-                    className="glass-btn flex h-9 w-9 items-center justify-center rounded-full"
-                  >
-                    <Bell className="h-4 w-4" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent
-                  align="end"
-                  sideOffset={10}
-                  className="w-[260px] rounded-2xl border-white/12 bg-[#0b0b10]/90 p-4 text-white backdrop-blur-2xl"
-                >
-                  <p className="label-xs">Notifications</p>
-                  <p className="mt-2 text-[12.5px] leading-relaxed text-white/50">
-                    You&apos;re all caught up. New commissions and payout updates from D&apos;Ah Glow will
-                    appear here.
-                  </p>
-                </PopoverContent>
-              </Popover>
-              <ProfileMenu />
-            </div>
+        <div className="min-w-0 lg:pl-[264px]">
+          <header
+            className={cn(
+              "sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3 lg:hidden",
+              glass
+                ? "border-b border-white/10 bg-black/30 backdrop-blur-xl"
+                : "border-b border-neutral-200 bg-white"
+            )}
+          >
+            <Brand compact />
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-full border",
+                glass ? "border-white/20 text-white/80" : "border-neutral-200 text-neutral-700"
+              )}
+            >
+              <Menu className="h-4 w-4" />
+            </button>
           </header>
 
-          <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12">
+          <main
+            className={cn(
+              "mx-auto w-full px-4 pb-16 sm:px-7 lg:px-12",
+              glass ? "max-w-[980px] pt-6 lg:pt-8" : "max-w-[880px] pt-5 lg:pt-10"
+            )}
+          >
+            {glass ? <WelcomeBar /> : null}
             {children}
           </main>
         </div>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-black/45 backdrop-blur-2xl lg:hidden">
-        <div className="mx-auto flex max-w-lg items-stretch justify-between px-3 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5">
-          {MOBILE_NAV.map((item) => (
-            <NavItem key={item.to} item={item} active={isActive(pathname, item.to)} compact />
-          ))}
-        </div>
-      </nav>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent
+          side="left"
+          className={cn(
+            "w-[290px] p-0",
+            glass
+              ? "theme-glass border-white/10 bg-black/40 text-white backdrop-blur-2xl"
+              : "border-neutral-200 bg-white text-neutral-900"
+          )}
+        >
+          <SheetTitle className="sr-only">Creator menu</SheetTitle>
+          <div className="flex h-full flex-col px-6 py-7">
+            <Brand />
+            <nav className="mt-8 space-y-1">
+              {nav.map((item) => (
+                <NavItem
+                  key={item.to}
+                  item={item}
+                  active={isActive(pathname, item.to)}
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              ))}
+            </nav>
+            <div className="mt-auto space-y-4 pt-8">
+              {glass ? <ProfileMenu variant="card" /> : null}
+              <LegalMenu onNavigate={() => setMenuOpen(false)} />
+              <p className="px-3 text-[10.5px] leading-relaxed text-neutral-400">
+                © 2026 D&apos;Ah Glow. All rights reserved.
+              </p>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

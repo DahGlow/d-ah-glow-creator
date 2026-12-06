@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ReceiptText, Wallet } from "lucide-react";
+import { Clock, ReceiptText, Wallet } from "lucide-react";
 import EmptyState from "@/components/creator/EmptyState";
 import ErrorNote from "@/components/creator/ErrorNote";
 import { PageHeading, SectionHeading } from "@/components/creator/Headings";
@@ -16,12 +16,22 @@ export const Route = createFileRoute("/_authed/payouts")({
 
 const STATUS_STYLES = {
   paid: "bg-emerald-400/12 text-emerald-300/90",
-  approved: "bg-sky-400/12 text-sky-300/90",
+  approved: "bg-emerald-400/12 text-emerald-300/80",
   pending: "bg-amber-400/12 text-amber-200/90",
   requested: "bg-amber-400/12 text-amber-200/90",
   open: "bg-amber-400/12 text-amber-200/90",
   rejected: "bg-red-400/12 text-red-300/90",
   reversed: "bg-red-400/12 text-red-300/90",
+};
+
+const STATUS_LABELS = {
+  pending: "Pending approval",
+  requested: "Pending approval",
+  open: "Pending approval",
+  approved: "Approved",
+  paid: "Paid",
+  rejected: "Rejected",
+  reversed: "Reversed",
 };
 
 function PayoutsPage() {
@@ -34,6 +44,9 @@ function PayoutsPage() {
   const settings = session?.settings || {};
   const minPayout = Number(settings.min_payout || 0);
   const available = Number(balance.available || 0);
+  const pending = payouts.find((payout) =>
+    ["pending", "requested", "open"].includes(String(payout.status || "").toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
@@ -75,6 +88,22 @@ function PayoutsPage() {
 
       {payoutsRes.error ? <ErrorNote message={payoutsRes.error} onRetry={payoutsRes.reload} /> : null}
 
+      {pending ? (
+        <div className="glass-tile flex items-center gap-3 rounded-2xl px-4 py-3.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-400/12 text-amber-200/90">
+            <Clock className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[12.5px] font-medium text-white/90">
+              {money(pending.amount)} · Pending approval
+            </p>
+            <p className="mt-0.5 text-[11.5px] leading-relaxed text-white/40">
+              D&apos;Ah Glow is reviewing this request. It is marked paid after the transfer happens.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <section className="space-y-3">
         <SectionHeading title="Payout history" hint="A payout is marked paid only after the transfer" />
 
@@ -108,7 +137,7 @@ function PayoutsPage() {
                       STATUS_STYLES[status] || "bg-white/8 text-white/60"
                     }`}
                   >
-                    {status}
+                    {STATUS_LABELS[status] || status}
                   </span>
                 </div>
               );

@@ -1,24 +1,31 @@
 import { useEffect, useState } from "react";
+import { useAppearance } from "@/lib/appearance";
 
 const VIDEO_SRC = "https://media.base44.com/videos/public/6b039f3a0f99a4d018d05036/a17b37ae9_Glass_Background.mp4";
 const POSTER_SRC = "https://media.base44.com/images/public/6b039f3a0f99a4d018d05036/6b058bab3_generated_image.png";
 
 /**
  * Full-bleed muted, looping background video with a poster fallback.
- * Respects prefers-reduced-motion by showing the poster only.
+ * Respects prefers-reduced-motion by showing the poster only, and the
+ * "Reduce motion & plain background" setting by showing a plain white page.
  */
 export default function BackgroundVideo({ overlay = "default" }) {
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const { reduceMotion } = useAppearance();
+  const [systemReduced, setSystemReduced] = useState(false);
   const [canPlay, setCanPlay] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(query.matches);
-    const handler = (event) => setReducedMotion(event.matches);
+    setSystemReduced(query.matches);
+    const handler = (event) => setSystemReduced(event.matches);
     query.addEventListener?.("change", handler);
     return () => query.removeEventListener?.("change", handler);
   }, []);
+
+  if (reduceMotion) {
+    return <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-white" />;
+  }
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#07070a]">
@@ -28,7 +35,7 @@ export default function BackgroundVideo({ overlay = "default" }) {
         aria-hidden="true"
         className="absolute inset-0 h-full w-full scale-105 object-cover opacity-80"
       />
-      {!reducedMotion && (
+      {!systemReduced && (
         <video
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
             canPlay ? "opacity-100" : "opacity-0"
