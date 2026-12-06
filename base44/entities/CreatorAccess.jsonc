@@ -19,6 +19,10 @@
       "type": "string",
       "description": "Last four characters of the token, shown to the ambassador."
     },
+    "paypal_email": {
+      "type": "string",
+      "description": "PayPal address the ambassador connected for payout requests."
+    },
     "status": {
       "type": "string",
       "enum": [

@@ -4,6 +4,7 @@ import { HandCoins, LifeBuoy, Link2, Menu, Settings, Sparkles, TrendingUp, Walle
 import Avatar from "@/components/creator/Avatar";
 import BackgroundVideo from "@/components/creator/BackgroundVideo";
 import LegalMenu from "@/components/creator/LegalMenu";
+import ProfileMenu from "@/components/creator/ProfileMenu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useAppearance } from "@/lib/appearance";
 import { useCreatorSession } from "@/lib/creatorSession";
@@ -70,27 +71,6 @@ function NavItem({ item, active, onNavigate }) {
   );
 }
 
-function UserCard() {
-  const { session } = useCreatorSession();
-  const profile = session?.profile || {};
-  return (
-    <Link
-      to="/profile"
-      className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-3 py-2.5 transition hover:bg-neutral-50"
-    >
-      <Avatar name={profile.display_name} username={profile.username} size="sm" />
-      <span className="min-w-0">
-        <span className="block truncate text-[12.5px] font-medium text-neutral-900">
-          {profileName(profile)}
-        </span>
-        {profile.username ? (
-          <span className="block truncate text-[11px] text-neutral-500">@{profile.username}</span>
-        ) : null}
-      </span>
-    </Link>
-  );
-}
-
 function WelcomeBar() {
   const { session } = useCreatorSession();
   const profile = session?.profile || {};
@@ -102,9 +82,9 @@ function WelcomeBar() {
           {profileName(profile)}
         </p>
       </div>
-      <Link to="/profile" aria-label="Your profile" className="shrink-0">
-        <Avatar name={profile.display_name} username={profile.username} />
-      </Link>
+      <div className="shrink-0">
+        <ProfileMenu />
+      </div>
     </div>
   );
 }
@@ -153,7 +133,7 @@ export default function CreatorShell({ children }) {
           </nav>
 
           <div className="mt-auto space-y-4 pt-8">
-            {glass ? <UserCard /> : null}
+            {glass ? <ProfileMenu variant="card" /> : null}
             <LegalMenu />
             <p className="px-3 text-[10.5px] leading-relaxed text-neutral-400">
               © 2026 D&apos;Ah Glow. All rights reserved.
@@ -220,7 +200,7 @@ export default function CreatorShell({ children }) {
               ))}
             </nav>
             <div className="mt-auto space-y-4 pt-8">
-              {glass ? <UserCard /> : null}
+              {glass ? <ProfileMenu variant="card" /> : null}
               <LegalMenu onNavigate={() => setMenuOpen(false)} />
               <p className="px-3 text-[10.5px] leading-relaxed text-neutral-400">
                 © 2026 D&apos;Ah Glow. All rights reserved.
