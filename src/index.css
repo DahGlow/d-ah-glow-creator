@@ -458,3 +458,149 @@
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* ---------------------------------------------------------------------------
+   Glass appearance (default): dark surfaces over the background video.
+   Only the "Reduce motion & plain background" setting switches the portal to
+   the plain white skin above.
+   ------------------------------------------------------------------------- */
+
+.theme-glass {
+  color: #ffffff;
+}
+
+.theme-glass h1 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Surfaces */
+.theme-glass .bg-white {
+  background-color: rgba(255, 255, 255, 0.065);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  box-shadow:
+    0 30px 70px -34px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.theme-glass .bg-neutral-100 {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.theme-glass .bg-neutral-50 {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.theme-glass .hover\:bg-neutral-50:hover,
+.theme-glass .hover\:bg-neutral-100:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Text */
+.theme-glass .text-neutral-900 {
+  color: #ffffff;
+}
+
+.theme-glass .text-neutral-800 {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.theme-glass .text-neutral-700 {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.theme-glass .text-neutral-600 {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.theme-glass .text-neutral-500 {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.theme-glass .text-neutral-400 {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.theme-glass .text-neutral-300 {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.theme-glass .hover\:text-neutral-900:hover {
+  color: #ffffff;
+}
+
+.theme-glass .hover\:border-neutral-900:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Borders */
+.theme-glass .border-neutral-200 {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.theme-glass .border-neutral-300 {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.theme-glass .border-neutral-100 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.theme-glass .divide-neutral-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Primary actions take the warm sand fill of the store. */
+.theme-glass :is(button, a).bg-neutral-900 {
+  background-color: #e5d3c0;
+  color: #1a1207;
+  box-shadow: 0 18px 44px -22px rgba(229, 211, 192, 0.55);
+}
+
+.theme-glass :is(button, a).bg-neutral-900 :is(span, svg) {
+  color: inherit;
+}
+
+.theme-glass :is(button, a).bg-neutral-900:hover {
+  background-color: #f0e2d2;
+}
+
+/* Onboarding card gets a thin warm edge instead of the grey one. */
+.theme-glass .bg-gradient-to-br.from-neutral-300 {
+  background-image: linear-gradient(140deg, rgba(235, 201, 160, 0.6), rgba(255, 255, 255, 0.12), rgba(235, 201, 160, 0.35));
+}
+
+/* Accents */
+.theme-glass .text-emerald-700,
+.theme-glass .text-emerald-600 {
+  color: #6ee7b7;
+}
+
+.theme-glass .text-amber-700 {
+  color: #fcd34d;
+}
+
+.theme-glass .text-red-600 {
+  color: #fca5a5;
+}
+
+.theme-glass .bg-emerald-50 {
+  background-color: rgba(110, 231, 183, 0.14);
+}
+
+.theme-glass .bg-red-50 {
+  background-color: rgba(248, 113, 113, 0.14);
+}
+
+/* Fields */
+.theme-glass :is(input, textarea) {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.theme-glass :is(input, textarea)::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
