@@ -135,6 +135,19 @@ function ProfilePage() {
         </div>
       </section>
 
+      <Link
+        to="/manage-account"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-5 py-4 transition hover:bg-neutral-50"
+      >
+        <span className="min-w-0">
+          <span className="block text-[13px] font-medium text-neutral-900">Manage account</span>
+          <span className="mt-0.5 block text-[11.5px] leading-relaxed text-neutral-500">
+            Tax forms, personal details, business type and your payout bank account.
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
+      </Link>
+
       <section>
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-900">
           Account details

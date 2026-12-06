@@ -477,12 +477,12 @@
 
 /* Surfaces */
 .theme-glass .bg-white {
-  background-color: rgba(255, 255, 255, 0.065);
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
-  backdrop-filter: blur(26px) saturate(160%);
+  background-color: rgba(26, 23, 21, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   box-shadow:
-    0 30px 70px -34px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 26px 60px -34px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .theme-glass .bg-neutral-100 {

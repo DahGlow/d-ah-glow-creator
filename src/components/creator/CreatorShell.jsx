@@ -115,13 +115,13 @@ export default function CreatorShell({ children }) {
     >
       {glass ? <BackgroundVideo /> : null}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1360px]">
+      <div className="relative z-10">
         <aside
           className={cn(
-            "sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col px-6 py-8 lg:flex",
+            "fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col overflow-y-auto px-6 py-8 lg:flex",
             glass
-              ? "border-r border-white/10 bg-black/25 backdrop-blur-2xl"
-              : "border-r border-neutral-200"
+              ? "border-r border-white/10 bg-gradient-to-b from-[#2a2420]/92 to-[#141110]/96 backdrop-blur-xl"
+              : "border-r border-neutral-200 bg-white"
           )}
         >
           <Brand />
@@ -141,7 +141,7 @@ export default function CreatorShell({ children }) {
           </div>
         </aside>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 lg:pl-[264px]">
           <header
             className={cn(
               "sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3 lg:hidden",
